@@ -11,33 +11,14 @@
   <script>
   window.SecuritiDataLayer = window.SecuritiDataLayer || [];
 
-  var _isMobileView = /Mobi|Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent)
-                      || window.innerWidth <= 768;
-
-  // 1. beforeLoad — inject UUID for backend consent restore (Layer 1)
-  //    and suppress the visual banner on mobile (consent handled natively).
+  // beforeLoad — inject UUID for backend consent restore (Layer 1).
   SecuritiDataLayer.push([
     'beforeLoad',
     function (bareSdk) {
       // Link this CCM session to the native MCM subject so the backend
-      // can restore previously stored consent without showing a banner.
+      // can restore previously stored consent.
       var uuid = new URLSearchParams(window.location.search).get('subjectId');
       if (uuid) bareSdk.setUuid(uuid);
-
-      if (_isMobileView) {
-        bareSdk.stopShowingBanner();
-      }
-    }
-  ]);
-
-  // 2. beforeRenderBanner — safety net in case the banner is triggered
-  //    programmatically after load (e.g. a race condition on resize).
-  SecuritiDataLayer.push([
-    'beforeRenderBanner',
-    function (sdk) {
-      if (_isMobileView) {
-        sdk.closeBanner();
-      }
     }
   ]);
   </script>
@@ -231,30 +212,24 @@
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 1.5rem;
-      justify-content: space-between;
     }
-    .footer-links { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 1.25rem; flex-wrap: wrap; flex: 1; align-items: center; }
     .footer-links a { color: #b3bac5; text-decoration: none; }
     .footer-links a:hover { color: #fff; }
     .cmp-revoke-consent {
+      margin-left: auto;
       background: none; border: 1px solid #6b778c; color: #b3bac5;
       border-radius: 4px; padding: 0.15rem 0.6rem; cursor: pointer;
-      font-size: 0.85rem; transition: border-color 0.15s, color 0.15s;
+      font-size: 0.85rem; text-decoration: none;
+      transition: border-color 0.15s, color 0.15s;
     }
     .cmp-revoke-consent:hover { border-color: #fff; color: #fff; }
     .footer-copy { color: #6b778c; margin-top: 1.5rem; text-align: center; max-width: 1100px; margin-left: auto; margin-right: auto; }
 
     @media (max-width: 768px) {
       .nav-links { display: none; }
-      /* Hide only the visible banner UI and trigger button on mobile.
-         The SDK itself still loads so MCM consent can be synced into it
-         via setConsentBannerParams() from the native app WebView bridge. */
-      .cmp-revoke-consent,
-      #securiti-consent-banner,
-      .securiti-banner,
-      .cmp-banner,
-      #cmp-main { display: none !important; }
     }
   </style>
 </head>
@@ -389,7 +364,7 @@
         <a href="#">Cookie Policy</a>
         <a href="#">Terms of Use</a>
         <a href="#">Contact</a>
-        <button class="cmp-revoke-consent">Manage Cookie Preferences</button>
+        <a href="#" class="cmp-revoke-consent">Manage Cookie Preferences</a>
       </div>
     </div>
     <p class="footer-copy">
